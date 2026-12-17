@@ -39,6 +39,9 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     /** The list the viewer pages through; set right before opening it. */
     var viewerItems: List<MediaItem> = emptyList()
 
+    /** The photo the editor opens. */
+    var editorItem: MediaItem? = null
+
     private var observing = false
     private var loadJob: Job? = null
 

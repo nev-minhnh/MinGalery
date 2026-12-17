@@ -60,6 +60,7 @@ import com.nevminhnh.mingalery.ui.components.mediaPermissions
 import com.nevminhnh.mingalery.ui.menu.MenuScreen
 import com.nevminhnh.mingalery.ui.menu.TrashScreen
 import com.nevminhnh.mingalery.ui.photos.GridScreen
+import com.nevminhnh.mingalery.ui.editor.EditorScreen
 import com.nevminhnh.mingalery.ui.theme.MinGaleryTheme
 import com.nevminhnh.mingalery.ui.viewer.StandaloneViewer
 import com.nevminhnh.mingalery.ui.viewer.ViewerScreen
@@ -150,12 +151,20 @@ private fun Root(vm: GalleryViewModel) {
         composable("videos") {
             GridScreen(vm, "Video", media.filter { it.isVideo }, openViewer, onBack = { nav.popBackStack() })
         }
+        composable("editor") {
+            val item = vm.editorItem
+            if (item == null) LaunchedEffect(Unit) { nav.popBackStack() }
+            else EditorScreen(item, onClose = { nav.popBackStack() })
+        }
         composable("trash") {
             TrashScreen(vm, onBack = { nav.popBackStack() })
         }
         composable("viewer/{index}") { entry ->
             val index = entry.arguments?.getString("index")?.toIntOrNull() ?: 0
-            ViewerScreen(vm, index, onBack = { nav.popBackStack() })
+            ViewerScreen(vm, index, onBack = { nav.popBackStack() }, onEdit = { item ->
+                vm.editorItem = item
+                nav.navigate("editor")
+            })
         }
     }
 }

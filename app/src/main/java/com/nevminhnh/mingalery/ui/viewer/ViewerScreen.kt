@@ -207,7 +207,7 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ViewerScreen(vm: GalleryViewModel, startIndex: Int, onBack: () -> Unit) {
+fun ViewerScreen(vm: GalleryViewModel, startIndex: Int, onBack: () -> Unit, onEdit: (MediaItem) -> Unit = {}) {
     val ctx = LocalContext.current
     val items = remember { vm.viewerItems }
     if (items.isEmpty()) {
@@ -285,7 +285,9 @@ fun ViewerScreen(vm: GalleryViewModel, startIndex: Int, onBack: () -> Unit) {
                         favOverride = favOverride + (current.id to !isFav)
                         launcher.launch(IntentSenderRequest.Builder(vm.favoriteRequest(listOf(current.uri), !isFav)).build())
                     }
-                    BarButton(Icons.Outlined.Edit, "Sửa (giai đoạn 2)", tint = Color(0x66FFFFFF)) {}
+                    BarButton(Icons.Outlined.Edit, "Sửa", tint = if (current.isVideo) Color(0x66FFFFFF) else Color.White) {
+                        if (!current.isVideo) onEdit(current)
+                    }
                     BarButton(Icons.Outlined.Share, "Chia sẻ") { shareItems(ctx, listOf(current)) }
                     BarButton(Icons.Outlined.Delete, "Xóa") {
                         pendingDelete = true
