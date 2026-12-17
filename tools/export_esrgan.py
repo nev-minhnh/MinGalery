@@ -24,11 +24,15 @@ class SRVGGNetCompact(nn.Module):
 
 src, dst = sys.argv[1], sys.argv[2]
 net = SRVGGNetCompact()
-sd = torch.load(src, map_location="cpu")
+sd = torch.load(src, map_location="cpu", weights_only=False)
 sd = sd.get("params_ema", sd.get("params", sd))
 net.load_state_dict(sd, strict=True)
 net.eval()
 x = torch.rand(1, 3, 64, 64)
-torch.onnx.export(net, x, dst, input_names=["input"], output_names=["output"],
-                  dynamic_axes={"input": {2: "h", 3: "w"}, "output": {2: "h4", 3: "w4"}}, opset_version=17)
+kw = dict(input_names=["input"], output_names=["output"],
+          dynamic_axes={"input": {2: "h", 3: "w"}, "output": {2: "h4", 3: "w4"}}, opset_version=17)
+try:
+    torch.onnx.export(net, x, dst, dynamo=False, **kw)
+except TypeError:
+    torch.onnx.export(net, x, dst, **kw)
 print("exported", dst)
