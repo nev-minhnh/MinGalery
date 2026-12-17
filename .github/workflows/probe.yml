@@ -1,0 +1,11 @@
+name: Probe models
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install onnxruntime numpy
+      - run: python tools/probe_models.py
