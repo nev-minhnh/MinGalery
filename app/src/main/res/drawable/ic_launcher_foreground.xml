@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- back card -->
+    <path android:fillColor="#FF7C6CF2"
+        android:pathData="M40,30h30a8,8 0,0 1,8 8v26a8,8 0,0 1,-8 8h-30a8,8 0,0 1,-8 -8v-26a8,8 0,0 1,8 -8z" />
+    <!-- front card -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M36,38h30a8,8 0,0 1,8 8v26a8,8 0,0 1,-8 8h-30a8,8 0,0 1,-8 -8v-26a8,8 0,0 1,8 -8z" />
+    <!-- hill -->
+    <path android:fillColor="#FF2EC4A6"
+        android:pathData="M28,72l14,-14l10,10l6,-6l16,16v0a8,8 0,0 1,-8 2h-30a8,8 0,0 1,-8 -8z" />
+    <!-- sun -->
+    <path android:fillColor="#FFFFB547"
+        android:pathData="M60,51m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>
