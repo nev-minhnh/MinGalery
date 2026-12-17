@@ -12,8 +12,8 @@ android {
         applicationId = "com.nevminhnh.mingalery"
         minSdk = 30
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -48,6 +48,12 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        noCompress += "onnx"
+    }
+    defaultConfig {
+        ndk { abiFilters += "arm64-v8a" }
+    }
 }
 
 dependencies {
@@ -72,4 +78,8 @@ dependencies {
 
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
+
+    // On-device AI
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 }
