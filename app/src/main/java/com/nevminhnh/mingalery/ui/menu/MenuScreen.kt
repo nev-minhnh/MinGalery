@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -92,6 +94,18 @@ fun MenuScreen(vm: GalleryViewModel, onOpen: (String) -> Unit, bottomBar: @Compo
                     MenuRow(Icons.Outlined.Favorite, "Yêu thích", "${media.count { it.favorite }} mục") { onOpen("favorites") }
                     MenuRow(Icons.Outlined.Videocam, "Video", "${media.count { it.isVideo }} video") { onOpen("videos") }
                     MenuRow(Icons.Outlined.Delete, "Thùng rác", "Tự xóa sau 30 ngày") { onOpen("trash") }
+                }
+            }
+            item {
+                val idx by com.nevminhnh.mingalery.data.SmartIndex.entries.collectAsStateWithLifecycle()
+                val prog by com.nevminhnh.mingalery.data.SmartIndex.progress.collectAsStateWithLifecycle()
+                MenuCard {
+                    MenuRow(Icons.Outlined.CleaningServices, "Dọn thư viện", "Tìm ảnh trùng và gần giống") { onOpen("cleanup") }
+                    MenuRow(
+                        Icons.Outlined.AutoAwesome, "Phân tích thư viện",
+                        prog?.let { "Đang chạy: ${it.first}/${it.second}" }
+                            ?: "Đã phân tích ${idx.size}/${media.size} · tự chạy khi sạc. Chạm để chạy ngay",
+                    ) { vm.indexNow() }
                 }
             }
             item {

@@ -49,7 +49,16 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         override fun onChange(selfChange: Boolean) = refresh(debounce = true)
     }
 
+    /** The story the slideshow plays. */
+    var currentStory: com.nevminhnh.mingalery.ui.smart.Story? = null
+
+    fun indexNow() {
+        viewModelScope.launch { com.nevminhnh.mingalery.data.SmartIndex.run(getApplication(), media.value) }
+    }
+
     fun start() {
+        com.nevminhnh.mingalery.data.SmartIndex.load(getApplication())
+        com.nevminhnh.mingalery.data.SmartIndex.schedule(getApplication())
         if (!observing) {
             getApplication<Application>().contentResolver.registerContentObserver(
                 MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), true, observer,

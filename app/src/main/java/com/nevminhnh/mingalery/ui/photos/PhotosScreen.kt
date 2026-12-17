@@ -78,6 +78,7 @@ fun GridScreen(
     onBack: (() -> Unit)? = null,
     banner: (@Composable () -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
+    extraActions: @Composable () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val columns by vm.columns.collectAsStateWithLifecycle()
@@ -107,6 +108,7 @@ fun GridScreen(
             }
         },
         actions = {
+            if (selected.isEmpty()) extraActions()
             if (selected.isNotEmpty()) {
                 TextButton(onClick = {
                     selected = if (selected.size == items.size) emptySet() else items.map { it.id }.toSet()

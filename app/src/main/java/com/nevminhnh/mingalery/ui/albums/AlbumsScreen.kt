@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,8 +33,16 @@ import com.nevminhnh.mingalery.ui.components.EmptyState
 import com.nevminhnh.mingalery.ui.components.OneUiScreen
 
 @Composable
-fun AlbumsScreen(vm: GalleryViewModel, onOpenAlbum: (Long) -> Unit, bottomBar: @Composable () -> Unit) {
+fun AlbumsScreen(vm: GalleryViewModel, onOpenAlbum: (Long) -> Unit, onOpenSmart: (String) -> Unit, bottomBar: @Composable () -> Unit) {
     val albums by vm.albums.collectAsStateWithLifecycle()
+    val media by vm.media.collectAsStateWithLifecycle()
+    val index by com.nevminhnh.mingalery.data.SmartIndex.entries.collectAsStateWithLifecycle()
+    val smart = remember(media, index) {
+        com.nevminhnh.mingalery.data.SmartIndex.smart.mapNotNull { sm ->
+            val list = media.filter { com.nevminhnh.mingalery.data.SmartIndex.inSmart(sm, index[it.id]) }
+            if (list.isEmpty()) null else Triple(sm, list.first(), list.size)
+        }
+    }
     val ctx = LocalContext.current
     OneUiScreen(title = "Album", subtitle = "${albums.size} album", bottomBar = bottomBar) { padding ->
         if (albums.isEmpty()) {
@@ -49,6 +59,28 @@ fun AlbumsScreen(vm: GalleryViewModel, onOpenAlbum: (Long) -> Unit, bottomBar: @
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
+            if (smart.isNotEmpty()) {
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    Column {
+                        Text("Album thông minh", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+                        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(smart.size) { i ->
+                                val (sm, cover, count) = smart[i]
+                                Column(Modifier.width(110.dp).clickable { onOpenSmart(sm.id) }) {
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(ctx).data(cover.uri).size(300).build(),
+                                        contentDescription = sm.name, contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)),
+                                    )
+                                    Text(sm.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                                    Text("$count", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        Text("Thư mục", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 18.dp))
+                    }
+                }
+            }
             items(albums, key = { it.id }) { a ->
                 Column(Modifier.clickable { onOpenAlbum(a.id) }) {
                     AsyncImage(

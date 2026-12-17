@@ -17,10 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Button
@@ -60,7 +64,12 @@ import com.nevminhnh.mingalery.ui.components.mediaPermissions
 import com.nevminhnh.mingalery.ui.menu.MenuScreen
 import com.nevminhnh.mingalery.ui.menu.TrashScreen
 import com.nevminhnh.mingalery.ui.photos.GridScreen
+import com.nevminhnh.mingalery.data.SmartIndex
 import com.nevminhnh.mingalery.ui.editor.EditorScreen
+import com.nevminhnh.mingalery.ui.smart.CleanupScreen
+import com.nevminhnh.mingalery.ui.smart.SearchScreen
+import com.nevminhnh.mingalery.ui.smart.SlideshowScreen
+import com.nevminhnh.mingalery.ui.smart.StoriesScreen
 import com.nevminhnh.mingalery.ui.theme.MinGaleryTheme
 import com.nevminhnh.mingalery.ui.viewer.StandaloneViewer
 import com.nevminhnh.mingalery.ui.viewer.ViewerScreen
@@ -91,6 +100,7 @@ private data class Tab(val route: String, val label: String, val on: ImageVector
 private val tabs = listOf(
     Tab("photos", "Ảnh", Icons.Filled.Image, Icons.Outlined.Image),
     Tab("albums", "Album", Icons.Filled.PhotoLibrary, Icons.Outlined.PhotoLibrary),
+    Tab("stories", "Câu chuyện", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
     Tab("menu", "Menu", Icons.Filled.Menu, Icons.Outlined.Menu),
 )
 
@@ -129,13 +139,14 @@ private fun Root(vm: GalleryViewModel) {
                 items = media,
                 onOpenViewer = openViewer,
                 bottomBar = bottomBar,
+                extraActions = { IconButton(onClick = { nav.navigate("search") }) { Icon(Icons.Outlined.Search, "Tìm kiếm") } },
                 banner = if (access == Access.PARTIAL) {
                     { PartialBanner { request.launch(mediaPermissions()) } }
                 } else null,
             )
         }
         composable("albums") {
-            AlbumsScreen(vm, onOpenAlbum = { nav.navigate("album/$it") }, bottomBar = bottomBar)
+            AlbumsScreen(vm, onOpenAlbum = { nav.navigate("album/$it") }, onOpenSmart = { nav.navigate("smart/$it") }, bottomBar = bottomBar)
         }
         composable("menu") {
             MenuScreen(vm, onOpen = { nav.navigate(it) }, bottomBar = bottomBar)
@@ -155,6 +166,26 @@ private fun Root(vm: GalleryViewModel) {
             val item = vm.editorItem
             if (item == null) LaunchedEffect(Unit) { nav.popBackStack() }
             else EditorScreen(item, onClose = { nav.popBackStack() })
+        }
+        composable("stories") {
+            StoriesScreen(vm, onOpen = { st -> vm.currentStory = st; nav.navigate("story") }, bottomBar = bottomBar)
+        }
+        composable("story") {
+            val st = vm.currentStory
+            if (st == null) LaunchedEffect(Unit) { nav.popBackStack() } else SlideshowScreen(st, onClose = { nav.popBackStack() })
+        }
+        composable("search") {
+            SearchScreen(vm, openViewer, onBack = { nav.popBackStack() })
+        }
+        composable("cleanup") {
+            CleanupScreen(vm, onBack = { nav.popBackStack() })
+        }
+        composable("smart/{id}") { entry ->
+            val id = entry.arguments?.getString("id")
+            val sm = SmartIndex.smart.firstOrNull { it.id == id }
+            val index by SmartIndex.entries.collectAsStateWithLifecycle()
+            val list = if (sm == null) emptyList() else media.filter { SmartIndex.inSmart(sm, index[it.id]) }
+            GridScreen(vm, sm?.name ?: "Album", list, openViewer, onBack = { nav.popBackStack() })
         }
         composable("trash") {
             TrashScreen(vm, onBack = { nav.popBackStack() })

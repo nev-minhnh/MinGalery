@@ -79,6 +79,7 @@ import com.nevminhnh.mingalery.GalleryViewModel
 import com.nevminhnh.mingalery.data.MediaItem
 import com.nevminhnh.mingalery.ui.photos.shareItems
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -347,6 +348,7 @@ fun InfoSheet(item: MediaItem) {
         InfoRow("Kích thước", "${item.width} × ${item.height} · ${Formatter.formatShortFileSize(ctx, item.size)}")
         if (item.isVideo) InfoRow("Thời lượng", com.nevminhnh.mingalery.ui.components.formatDuration(item.durationMs))
         exif.rows.forEach { (k, v) -> InfoRow(k, v) }
+        if (!item.isVideo) OcrSection(item)
     }
 }
 
@@ -374,6 +376,41 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean) {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+        }
+    }
+}
+
+/** Text found in the photo, from the smart index or recognised on demand; copyable. */
+@Composable
+private fun OcrSection(item: MediaItem) {
+    val ctx = LocalContext.current
+    val indexed = com.nevminhnh.mingalery.data.SmartIndex.entries.value[item.id]?.text
+    var text by remember(item.id) { mutableStateOf(indexed) }
+    var running by remember { mutableStateOf(false) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Spacer(Modifier.size(12.dp))
+    Text("Văn bản trong ảnh", style = MaterialTheme.typography.titleSmall)
+    when {
+        text == null -> androidx.compose.material3.TextButton(enabled = !running, onClick = {
+            running = true
+            scope.launch {
+                text = runCatching {
+                    val bmp = withContext(Dispatchers.IO) { com.nevminhnh.mingalery.edit.Renderer.decode(ctx, item.uri, 2400) }
+                    val client = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
+                    kotlinx.coroutines.suspendCancellableCoroutine<String> { c ->
+                        client.process(com.google.mlkit.vision.common.InputImage.fromBitmap(bmp, 0))
+                            .addOnSuccessListener { c.resumeWith(Result.success(it.text)) }
+                            .addOnFailureListener { c.resumeWith(Result.success("")) }
+                    }.also { client.close() }
+                }.getOrDefault("")
+                running = false
+            }
+        }) { Text(if (running) "Đang nhận chữ…" else "Nhận chữ") }
+        text!!.isBlank() -> Text("Không thấy chữ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else -> {
+            androidx.compose.foundation.text.selection.SelectionContainer { Text(text!!, style = MaterialTheme.typography.bodySmall) }
+            androidx.compose.material3.TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text!!)) }) { Text("Sao chép") }
         }
     }
 }
